@@ -130,6 +130,26 @@ exact matches for queue and priority, returns exit code 1 if any label is
 missed, and never modifies your working ticket database. The initial fixtures
 are all matched by design; add harder cases before comparing planners.
 
+The CLI's JSON includes `queue_confusion_matrix`: an object keyed by expected
+queue, with integer counts keyed by predicted queue. Each row always includes
+`blocked_or_unmatched` (no pending route prediction); other columns appear only
+where observed. Wrong predictions count under the actual predicted queue.
+Priority-only mismatches still count on the queue diagonal, but reduce the
+existing queue-and-priority exact-match rate. Each row sums to its
+`by_expected_queue` total, and all rows sum to `total`.
+
+Run `python -m guardrail_agent evaluate` to reproduce the current matrix:
+
+```json
+{
+  "account": {"account": 1, "blocked_or_unmatched": 0},
+  "billing": {"billing": 2, "blocked_or_unmatched": 0},
+  "general": {"blocked_or_unmatched": 0, "general": 1},
+  "security": {"blocked_or_unmatched": 0, "security": 1},
+  "technical": {"blocked_or_unmatched": 0, "technical": 1}
+}
+```
+
 This is a tiny hand-labeled regression set, **not** a benchmark demonstrating
 real-world LLM accuracy or resistance to all attacks. The live provider
 integration is optional and not covered by a credentialed end-to-end test.
@@ -169,7 +189,7 @@ Start with [contributing guidelines](CONTRIBUTING.md) and
 A practical roadmap:
 
 - Add more adversarial synthetic fixtures, including conflicting routing signals.
-- Extend offline evaluation with queue confusion matrices and JSON report export.
+- Add a dedicated JSON report export option for offline evaluation.
 - Build a local approval dashboard with explicit, single-use decisions.
 - Explore a pluggable provider adapter and a credential-free mock evaluation harness.
 
