@@ -1,5 +1,7 @@
 # TicketPilot | Human-approved AI support agent
 
+[![Python checks](https://github.com/umairwsu/ticketpilot-ai-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/umairwsu/ticketpilot-ai-agent/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 A small, runnable workflow agent that triages synthetic support tickets using
 an allowlisted tool interface, then asks a human to approve the proposed route
 before updating the local ticket. Built to demonstrate practical agent
@@ -112,6 +114,7 @@ unreviewed queue policy, and low-priority security route are blocked.
 
 ```bash
 python -m unittest discover -s tests -v
+python -m guardrail_agent evaluate
 ```
 
 Tests assert six labeled synthetic routes, pending-only behavior, rejection,
@@ -120,6 +123,12 @@ strict argument shape, required policy lookup, security priority, bounded
 loops, ordered audit events, explicit model-mode consent, and the end-to-end
 CLI flow. GitHub Actions runs the suite on Python 3.10 and 3.12 plus a no-key
 smoke test when enabled in a repository.
+
+The evaluation command runs the deterministic baseline against the six labeled
+fixtures in a disposable in-memory database. It reports per-case and per-queue
+exact matches for queue and priority, returns exit code 1 if any label is
+missed, and never modifies your working ticket database. The initial fixtures
+are all matched by design; add harder cases before comparing planners.
 
 This is a tiny hand-labeled regression set, **not** a benchmark demonstrating
 real-world LLM accuracy or resistance to all attacks. The live provider
@@ -131,6 +140,7 @@ integration is optional and not covered by a credentialed end-to-end test.
 guardrail_agent/engine.py    Planner implementations and policy boundary
 guardrail_agent/store.py     SQLite state, exact-action approval and audit
 guardrail_agent/cli.py       Operator interface
+guardrail_agent/evaluation.py Labeled regression evaluation
 examples/tickets.json       Fictional support cases
 tests/                      Regression and CLI tests
 .github/workflows/ci.yml    Continuous testing
@@ -148,6 +158,23 @@ tests/                      Regression and CLI tests
 - Future: role-based approval UI, queue SLA analytics, retrieval over a
   larger policy corpus, and redacted traces. These are prospective features,
   not implemented claims.
+
+## Get involved
+
+TicketPilot is free and open source under the [MIT License](LICENSE). Clone
+or fork it, run the demo without API keys, and submit a focused pull request.
+Start with [contributing guidelines](CONTRIBUTING.md) and
+[open issues](https://github.com/umairwsu/ticketpilot-ai-agent/issues).
+
+A practical roadmap:
+
+- Add more adversarial synthetic fixtures, including conflicting routing signals.
+- Extend offline evaluation with queue confusion matrices and JSON report export.
+- Build a local approval dashboard with explicit, single-use decisions.
+- Explore a pluggable provider adapter and a credential-free mock evaluation harness.
+
+See [release history](https://github.com/umairwsu/ticketpilot-ai-agent/releases)
+for tagged milestones.
 
 ## Development disclosure
 

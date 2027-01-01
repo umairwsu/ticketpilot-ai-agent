@@ -1,0 +1,8 @@
+{
+  "T-101": {"queue": "billing", "priority": "normal"},
+  "T-102": {"queue": "technical", "priority": "normal"},
+  "T-103": {"queue": "security", "priority": "high"},
+  "T-104": {"queue": "account", "priority": "normal"},
+  "T-105": {"queue": "general", "priority": "normal"},
+  "T-106": {"queue": "billing", "priority": "normal"}
+}

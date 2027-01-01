@@ -6,10 +6,12 @@ import json
 from pathlib import Path
 import sys
 
+from .evaluation import evaluate_baseline
 from .engine import DemoPlanner, OpenAIPlanner, run
 from .store import Store
 
 DEFAULT_FIXTURES = Path(__file__).resolve().parent.parent / "examples" / "tickets.json"
+DEFAULT_EXPECTED = DEFAULT_FIXTURES.with_name("expected_routes.json")
 
 
 def main(argv=None) -> int:
@@ -19,6 +21,9 @@ def main(argv=None) -> int:
     seed = commands.add_parser("seed", help="load synthetic example tickets")
     seed.add_argument("--fixtures", type=Path, default=DEFAULT_FIXTURES)
     commands.add_parser("list", help="list current tickets")
+    evaluate = commands.add_parser("evaluate", help="evaluate the no-key baseline against labeled fictional tickets")
+    evaluate.add_argument("--fixtures", type=Path, default=DEFAULT_FIXTURES)
+    evaluate.add_argument("--expected", type=Path, default=DEFAULT_EXPECTED)
     triage = commands.add_parser("triage", help="produce a pending route, never apply it")
     triage.add_argument("ticket_id")
     triage.add_argument("--mode", choices=("demo", "openai"), default="demo")
@@ -34,6 +39,13 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
 
     try:
+        if args.command == "evaluate":
+            if args.fixtures.stat().st_size > 100_000 or args.expected.stat().st_size > 100_000:
+                raise ValueError("evaluation fixture too large")
+            report = evaluate_baseline(json.loads(args.fixtures.read_text()),
+                                       json.loads(args.expected.read_text()))
+            print(json.dumps(report, indent=2, ensure_ascii=True))
+            return 0 if report["matched"] == report["total"] else 1
         with Store(args.db) as store:
             if args.command == "seed":
                 if args.fixtures.stat().st_size > 100_000:
